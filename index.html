@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18"><title>VOICE CHANGER 4.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px 16px 42px;background:radial-gradient(circle at 50% -10%,#293e68,#0a0e18 55%);color:#f4f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:680px;margin:auto}.eyebrow{font-size:11px;letter-spacing:2.5px;color:#75e3bd;font-weight:800}h1{font-size:32px;margin:8px 0}h1 span{color:#8baaff}.sub{color:#aab7cf;line-height:1.5}
+.card{background:#151d2d;border:1px solid #2c3a55;border-radius:20px;padding:17px;margin:15px 0;box-shadow:0 12px 30px #0004}
+.status{display:flex;align-items:center;gap:9px;color:#b8c5dc;font-size:14px}.dot{width:9px;height:9px;border-radius:50%;background:#68748b}.dot.on{background:#4be0a4;box-shadow:0 0 12px #4be0a4}
+button,select,input{font:inherit}button{border:0;border-radius:13px;padding:14px;color:#fff;background:#2a3854;font-weight:700}
+.primary{width:100%;margin:12px 0 7px;background:linear-gradient(100deg,#247dff,#7658ff)}.stop{width:100%;background:#4a2b3c}.stop:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.preset{border:1px solid #35445f;background:#202c42;padding:13px 8px}.preset.active{border-color:#7baaff;background:#294a73}
+label{display:block;margin:17px 0 8px;font-size:14px;font-weight:650;color:#e3eaff}.val{float:right;color:#8eb0ff;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#83a8ff}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.save{background:#245c55}.muted{color:#8e9db7;font-size:12px;line-height:1.45}.meter{height:8px;background:#29354c;border-radius:99px;overflow:hidden;margin-top:12px}.meter>i{display:block;width:0;height:100%;background:linear-gradient(90deg,#4ce0a4,#7da7ff);border-radius:99px}
+select{width:100%;background:#222f47;color:white;border:1px solid #394a68;border-radius:12px;padding:12px}
+</style></head>
+<body><main>
+<div class="eyebrow">LIVE AUDIO STUDIO</div><h1>VOICE CHANGER <span>4.0</span></h1>
+<p class="sub">Расширенная веб-студия голосовых эффектов. Открой сайт по HTTPS в Safari и разреши доступ к микрофону.</p>
+<section class="card">
+<div class="status"><i class="dot" id="dot"></i><span id="status">Микрофон выключен</span></div>
+<button class="primary" id="start">Включить микрофон</button><button class="stop" id="stop" disabled>Остановить</button>
+<div class="meter"><i id="meter"></i></div><p class="muted" id="hint">Индикатор показывает уровень входящего звука.</p>
+</section>
+<section class="card"><label>Готовые эффекты</label><div class="grid" id="presets">
+<button class="preset active" data-p="clean">Оригинал</button><button class="preset" data-p="robot">Робот</button>
+<button class="preset" data-p="radio">Рация</button><button class="preset" data-p="alien">Космос</button>
+<button class="preset" data-p="deep">Низкий тембр*</button><button class="preset" data-p="bright">Яркий тембр*</button>
+<button class="preset" data-p="echo">Эхо</button><button class="preset" data-p="telephone">Телефон</button>
+</div><p class="muted">*Изменение высоты здесь экспериментальное и не является профессиональным pitch-shifting.</p></section>
+<section class="card">
+<label>Высота тона <span class="val" id="pitchV">0</span></label><input id="pitch" type="range" min="-12" max="12" value="0">
+<label>Роботизация / вибрато <span class="val" id="robotV">0%</span></label><input id="robot" type="range" min="0" max="100" value="0">
+<label>Эхо <span class="val" id="echoV">0%</span></label><input id="echo" type="range" min="0" max="80" value="0">
+<label>Громкость выхода <span class="val" id="volumeV">80%</span></label><input id="volume" type="range" min="0" max="100" value="80">
+<label>Низкие частоты <span class="val" id="lowV">0 dB</span></label><input id="low" type="range" min="-15" max="15" value="0">
+<label>Средние частоты <span class="val" id="midV">0 dB</span></label><input id="mid" type="range" min="-15" max="15" value="0">
+<label>Высокие частоты <span class="val" id="highV">0 dB</span></label><input id="high" type="range" min="-15" max="15" value="0">
+</section>
+<section class="card">
+<label>Мои настройки</label><div class="row"><input id="presetName" placeholder="Название пресета" style="min-width:0;width:100%;padding:12px;border-radius:12px;border:1px solid #394a68;background:#222f47;color:white"><button class="save" id="save">Сохранить</button></div>
+<label>Загруженный пресет</label><div class="row"><select id="saved"><option value="">Выбери сохранённый пресет</option></select><button id="load">Загрузить</button></div>
+<button id="remove" style="width:100%;margin-top:9px;background:#4a2b3c">Удалить выбранный</button>
+</section>
+<p class="muted">Важно: звук обрабатывается и воспроизводится в этой вкладке. Сайт не может заменить системный микрофон iPhone в звонках или других приложениях. Используй эффекты для творчества и не выдавай обработанный голос за чужую личность.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let ctx=null,stream=null,raf=0,nodes={},analyser=null;
+const ids=['pitch','robot','echo','volume','low','mid','high'];
+const presets={
+clean:[0,0,0,80,0,0,0],robot:[0,80,0,75,0,2,0],radio:[0,12,8,75,-8,2,7],
+alien:[7,55,18,72,-2,4,8],deep:[-7,8,5,75,5,0,-3],bright:[4,0,4,75,-2,1,10],
+echo:[0,0,65,75,0,0,0],telephone:[0,8,5,75,-12,1,8]
+};
+function status(t,on=false){$('status').textContent=t;$('dot').classList.toggle('on',on)}
+function updateLabels(){ids.forEach(id=>$(id+'V').textContent=$(id).value+(id==='pitch'?'':id==='low'||id==='mid'||id==='high'?' dB':'%'));if($('pitch'))$('pitchV').textContent=$('pitch').value}
+function apply(){
+ updateLabels();if(!ctx)return;
+ nodes.low.gain.value=+$('low').value;nodes.mid.gain.value=+$('mid').value;nodes.high.gain.value=+$('high').value;
+ nodes.out.gain.value=+$('volume').value/100;
+ nodes.wet.gain.value=+$('echo').value/100*.65;
+ nodes.fb.gain.value=Math.min(.48,+$('echo').value/170);
+ nodes.depth.gain.value=+$('robot').value/100*.45;
+}
+async function start(){
+ try{
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('Нет доступа к микрофону. Открой сайт в Safari по HTTPS.');
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+ const src=ctx.createMediaStreamSource(stream);
+ nodes.low=ctx.createBiquadFilter();nodes.low.type='lowshelf';nodes.low.frequency.value=250;
+ nodes.mid=ctx.createBiquadFilter();nodes.mid.type='peaking';nodes.mid.frequency.value=1000;nodes.mid.Q.value=.8;
+ nodes.high=ctx.createBiquadFilter();nodes.high.type='highshelf';nodes.high.frequency.value=3500;
+ nodes.out=ctx.createGain();nodes.dry=ctx.createGain();nodes.wet=ctx.createGain();nodes.delay=ctx.createDelay(1);nodes.fb=ctx.createGain();
+ nodes.depth=ctx.createGain();nodes.depth.gain.value=0;nodes.lfo=ctx.createOscillator();nodes.lfo.frequency.value=24;const lfoGain=ctx.createGain();lfoGain.gain.value=.45;nodes.lfo.connect(lfoGain);lfoGain.connect(nodes.depth.gain);nodes.lfo.start();
+ src.connect(nodes.low);nodes.low.connect(nodes.mid);nodes.mid.connect(nodes.high);
+ nodes.high.connect(nodes.dry);nodes.dry.connect(nodes.out);
+ nodes.high.connect(nodes.delay);nodes.delay.delayTime.value=.23;nodes.delay.connect(nodes.fb);nodes.fb.connect(nodes.delay);nodes.delay.connect(nodes.wet);nodes.wet.connect(nodes.out);
+ nodes.out.connect(ctx.destination);
+ analyser=ctx.createAnalyser();analyser.fftSize=256;src.connect(analyser);
+ $('start').disabled=true;$('stop').disabled=false;status('Микрофон работает',true);apply();meterLoop();
+ }catch(e){status(e.message);alert(e.message)}
+}
+function meterLoop(){const data=new Uint8Array(analyser.frequencyBinCount);function tick(){if(!analyser)return;analyser.getByteTimeDomainData(data);let sum=0;for(const x of data){let v=(x-128)/128;sum+=v*v}let rms=Math.sqrt(sum/data.length);$('meter').style.width=Math.min(100,rms*260)+'%';raf=requestAnimationFrame(tick)}tick()}
+function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();ctx=null;stream=null;analyser=null;$('meter').style.width='0';$('start').disabled=false;$('stop').disabled=true;status('Микрофон выключен')}
+$('start').onclick=start;$('stop').onclick=stop;ids.forEach(id=>$(id).addEventListener('input',apply));
+function choose(name){let vals=presets[name];ids.forEach((id,i)=>$(id).value=vals[i]);document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===name));apply()}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>choose(b.dataset.p));
+function read(){return ids.map(id=>+$(id).value)}
+function refreshSaved(){let s=JSON.parse(localStorage.getItem('vc4presets')||'{}');$('saved').innerHTML='<option value="">Выбери сохранённый пресет</option>'+Object.keys(s).map(k=>'<option>'+k.replace(/[&<>"]/g,'')+'</option>').join('')}
+$('save').onclick=()=>{let name=$('presetName').value.trim();if(!name){alert('Введи название пресета');return}let s=JSON.parse(localStorage.getItem('vc4presets')||'{}');s[name]=read();localStorage.setItem('vc4presets',JSON.stringify(s));refreshSaved();$('saved').value=name};
+$('load').onclick=()=>{let s=JSON.parse(localStorage.getItem('vc4presets')||'{}'),v=s[$('saved').value];if(!v)return;ids.forEach((id,i)=>$(id).value=v[i]);apply()};
+$('remove').onclick=()=>{let s=JSON.parse(localStorage.getItem('vc4presets')||'{}'),k=$('saved').value;if(!k)return;delete s[k];localStorage.setItem('vc4presets',JSON.stringify(s));refreshSaved()};
+refreshSaved();updateLabels();
+</script></body></html>
